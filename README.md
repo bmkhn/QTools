@@ -1,8 +1,10 @@
-# QVICINITY
+# QTools for AutoCAD
 
-**Create a vicinity map and export survey boundaries to Google Earth, all inside AutoCAD 2021.**
+**Five commands for survey mapping in AutoCAD 2021.**
 
-Place a complete map layout in two clicks. Choose a project type, enter the corporation and location, then double-click the empty map to frame a photo. The legend, compass, title and fixed scale bar stay in place while you pan and zoom.
+Build a vicinity map from a reusable DWG template, edit project details, and frame a linked photo directly in the drawing. When you need to share boundaries, export selected polylines to Google Earth as a KMZ without saving an intermediate DWG.
+
+## Commands
 
 | Command | What it does |
 | --- | --- |
@@ -12,7 +14,9 @@ Place a complete map layout in two clicks. Choose a project type, enter the corp
 | `QVPAN` | Adjust the image inside its frame |
 | `QKMZ` | Export selected WGS 84 / UTM Zone 50N polylines to KMZ |
 
-## Install on Windows
+## Install QTools on Windows
+
+All five commands ship in the original `QVICINITY.dll`. Keep the DLL and template filenames unchanged.
 
 Download the repository using **Code → Download ZIP** and extract it. Copy [QVICINITY.dll](QVICINITY.dll) and [VicinityTemplate.dwg](VicinityTemplate.dwg) into the same folder, such as `C:\CAD\QVICINITY`. Use the files at the repository root.
 
@@ -47,7 +51,7 @@ Double-click the **photo** to reframe it or the **border** to edit attributes. Y
 Insert each map independently. The raster and block are separate objects, so avoid copying them together or moving them separately. Zoom in to pan beyond the initial crop.
 
 
-## QKMZ
+## Export boundaries with QKMZ
 
 The same DLL also registers QKMZ. It reads selected polyline geometry directly from the current drawing. No conversion to DWG 2007, drawing save, Global Mapper installation or internet access is required.
 
