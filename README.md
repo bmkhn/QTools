@@ -1,6 +1,6 @@
 # QTools for AutoCAD
 
-**Five commands for survey mapping in AutoCAD 2021.**
+**Survey mapping tools for AutoCAD.**
 
 Build a vicinity map from a reusable DWG template, edit project details, and frame a linked photo directly in the drawing. When you need to share boundaries, export selected polylines to Google Earth as a KMZ without saving an intermediate DWG.
 
@@ -16,7 +16,7 @@ Build a vicinity map from a reusable DWG template, edit project details, and fra
 
 ## Install QTools on Windows
 
-All five commands ship in `QTools.dll`. Keep the DLL and template filenames unchanged.
+The included `QTools.dll` targets 64-bit AutoCAD for Windows with the 24.x managed API and .NET Framework 4.8. Releases that use modern .NET require a separate build. See the [Autodesk compatibility table](https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-Customization/files/GUID-A6C680F2-DE2E-418A-A182-E4884073338A.htm). Keep the DLL and template filenames unchanged.
 
 Download the repository using **Code → Download ZIP** and extract it. Copy [QTools.dll](QTools.dll) and [VicinityTemplate.dwg](VicinityTemplate.dwg) into the same folder, such as `C:\CAD\QTools`. Use the files at the repository root.
 
@@ -35,7 +35,7 @@ Download the repository using **Code → Download ZIP** and extract it. Copy [QT
 (princ)
 ```
 
-For a single session, run `NETLOAD` and select the DLL directly. All five commands are in the same DLL.
+For a single session, run `NETLOAD` and select the DLL directly.
 
 ## Create your first map
 
@@ -64,7 +64,7 @@ Each closed simple boundary exports as a separate outlined polygon. Open paths e
 
 ## Template preparation
 
-Save the design in model space as VicinityTemplate.dwg in AutoCAD 2021-compatible format. Keep the outer border at the limits of the artwork. Remove stray objects outside it since the overall extents determine width and anchor. The template's drawing origin can be remote.
+Save the design in model space as VicinityTemplate.dwg in a DWG format your AutoCAD installation can open. Keep the outer border at the limits of the artwork. Remove stray objects outside it since the overall extents determine width and anchor. The template's drawing origin can be remote.
 
 Keep the empty map area, title, legend, compass, border and fixed scale bar as drawn. The command scales everything together without recalibrating the bar. Keep the required fonts installed. AutoCAD can reuse existing layers, text styles and nested blocks of the same name in the destination. Check for conflicting definitions if appearance differs.
 
@@ -84,7 +84,7 @@ QVICINITY measures each entry using its AutoCAD font, wraps the text and reduces
 The loaded plugin refits the four multiline QVICINITY attributes after EATTEDIT, ATTEDIT or -ATTEDIT finishes. Close the editor to see the result. Shortening text lets it grow back up to its original design size. Older single-line maps retain their original behavior. For predictable results, enter plain text without font or height overrides.
 
 
-## AutoCAD 2021 checklist
+## AutoCAD testing checklist
 
 - Check that the full preview follows the cursor before both clicks. Compare the border, compass, fonts, colors, hatches, legend, title and scale bar against the source.
 - Place two maps at different sizes with different text. Confirm one block per map, uniform scale and an empty image area. Edit one with EATTEDIT and verify the other stays unchanged.
@@ -94,4 +94,4 @@ The loaded plugin refits the four multiline QVICINITY attributes after EATTEDIT,
 
 ## Optional rebuild
 
-The DLL is already built. To rebuild, close any AutoCAD session using it and run `.\build.ps1` from PowerShell in this folder. Pass `-AutoCAD 'C:\path\to\AutoCAD 2021'` for a custom installation. The script uses the Windows .NET Framework C# compiler and the installed AutoCAD managed assemblies. No downloads are needed.
+The DLL is already built. To rebuild, close any AutoCAD session using it and run `.\build.ps1` from PowerShell in this folder. The script detects a standard AutoCAD 24.x installation. For custom or multiple installations, pass `-AutoCAD 'C:\path\to\AutoCAD'` to select the folder containing `acmgd.dll`. The script uses the Windows .NET Framework C# compiler and the installed AutoCAD managed assemblies. No downloads are needed.
