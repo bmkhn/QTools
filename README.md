@@ -1,0 +1,93 @@
+# QVICINITY
+
+**Create a vicinity map and export survey boundaries to Google Earth, all inside AutoCAD 2021.**
+
+Place a complete map layout in two clicks. Choose a project type, enter the corporation and location, then double-click the empty map to frame a photo. The legend, compass, title and fixed scale bar stay in place while you pan and zoom.
+
+| Command | What it does |
+| --- | --- |
+| `QVICINITY` | Preview, place and uniformly scale a vicinity map |
+| `QVEDIT` | Edit the project type, corporation and location |
+| `QVIMAGE` | Attach or replace a linked image |
+| `QVPAN` | Adjust the image inside its frame |
+| `QKMZ` | Export selected WGS 84 / UTM Zone 50N polylines to KMZ |
+
+## Install on Windows
+
+Download the repository using **Code → Download ZIP** and extract it. Copy [QVICINITY.dll](QVICINITY.dll) and [VicinityTemplate.dwg](VicinityTemplate.dwg) into the same folder, such as `C:\CAD\QVICINITY`. Use the files at the repository root.
+
+**Automatic startup requires a loader.** The AutoLISP startup file is separate from the DLL and isn't included in this repository. If your existing loader already loads QVICINITY, skip these steps. Otherwise follow this example.
+
+1. Save the code below as `Load-QVICINITY.lsp` in the installation folder. Change the DLL path to match your installation. Keep the forward slashes.
+2. In AutoCAD, add the installation folder to **OPTIONS → Files → Trusted Locations** after reviewing the files.
+3. Run `APPLOAD`, open **Startup Suite → Contents → Add**, and select the **.lsp** file. Restart AutoCAD and run `QVICINITY`.
+
+```lisp
+(setq qv-dll "C:/CAD/QVICINITY/QVICINITY.dll")
+(if (not (getcname "_QVICINITY"))
+  (if (findfile qv-dll)
+    (command-s "_.NETLOAD" qv-dll)
+    (princ (strcat "\nCannot find " qv-dll))))
+(princ)
+```
+
+For a single session, run `NETLOAD` and select the DLL directly. All five commands are in the same DLL.
+
+## Create your first map
+
+1. In plan view, choose a visible, unlocked layer. Run `QVICINITY` and click the lower-left corner. The distance to your second click sets the width in drawing units.
+2. Choose **S** for Sustainable Forest Land Management Agreement (SFLMA), **A** for Proposed Alienable and Disposable Area (A&D), or **C** for custom text.
+3. Enter the corporation, barangay and municipality. For example, entering `San Jose` and `San Luis` produces **Barangay San Jose** and **Municipality of San Luis**.
+4. Double-click the empty map and select a JPG, PNG or BMP. The image fills the opening without stretching. Drag to pan and scroll to zoom. Press **Enter** to apply, **Esc** to cancel, or **R** followed by **Enter** to reset.
+
+Double-click the **photo** to reframe it or the **border** to edit attributes. You can also use `EATTEDIT`. Save changes before switching to the native editor, which discards unsaved picker edits.
+
+> **Sharing a drawing?** The photo is an external reference. Send it with the DWG or share a plotted PDF.
+
+Insert each map independently. The raster and block are separate objects, so avoid copying them together or moving them separately. Zoom in to pan beyond the initial crop.
+
+
+## QKMZ
+
+The same DLL also registers QKMZ. It reads selected polyline geometry directly from the current drawing. No conversion to DWG 2007, drawing save, Global Mapper installation or internet access is required.
+
+1. Check that the actual WCS coordinates are WGS84 UTM Zone 50 North (EPSG 32650), in metres. X is easting and Y is northing. This is the zone centered on 117 degrees east. Local coordinates, paper-space outlines, other zones, other datums and millimetres will give wrong results. The command rejects grossly invalid coordinates but cannot identify the correct projection from numbers alone.
+2. Select the desired polylines and run QKMZ, or run QKMZ first and finish the selection with Enter. Preselection requires PICKFIRST set to 1.
+3. Choose the output KMZ filename. With FILEDIA set to 0, type the full path. Confirm before replacing an existing file.
+4. Check the result against a known point in Google Earth before relying on it.
+
+Each closed simple boundary exports as a separate outlined polygon. Open paths export as lines. The command uses world XY and ignores elevation. Arc segments are approximated with straight chords. Nested rings are separate features, not holes. QKMZ only reads directly selected polyline entities. It does not export map blocks, hatches or labels. The KMZ uses simple styling and layer/handle names. It does not reproduce Global Mapper styling or metadata.
+
+## Template preparation
+
+Save the design in model space as VicinityTemplate.dwg in AutoCAD 2021-compatible format. Keep the outer border at the limits of the artwork. Remove stray objects outside it since the overall extents determine width and anchor. The template's drawing origin can be remote.
+
+Keep the empty map area, title, legend, compass, border and fixed scale bar as drawn. The command scales everything together without recalibrating the bar. Keep the required fonts installed. AutoCAD can reuse existing layers, text styles and nested blocks of the same name in the destination. Check for conflicting definitions if appearance differs.
+
+V2 uses four centered, multiline, nonconstant ATTDEF objects in model space. Preserve their tags, styles and alignment points when revising the artwork. The template shows the tags when opened directly. The inserted block shows the following defaults.
+
+| Template text | Attribute tag |
+| --- | --- |
+| {{CORPORATION NAME}} | CORPORATION_NAME |
+| Barangay {{Barangay Name}} | BARANGAY |
+| Municipality of {{Municipality Name}} | MUNICIPALITY |
+| {{PROJECT TYPE}} | PROJECT_TYPE |
+
+## Automatic fitting
+
+QVICINITY measures each entry using its AutoCAD font, wraps the text and reduces its height only as needed. The width and height limits follow the 263-unit V2 layout at any insertion size. Extremely long values can become small. Review the plot before printing. If you change the layout, update the field limits in FitField and rebuild.
+
+The loaded plugin refits the four multiline QVICINITY attributes after EATTEDIT, ATTEDIT or -ATTEDIT finishes. Close the editor to see the result. Shortening text lets it grow back up to its original design size. Older single-line maps retain their original behavior. For predictable results, enter plain text without font or height overrides.
+
+
+## AutoCAD 2021 checklist
+
+- Check that the full preview follows the cursor before both clicks. Compare the border, compass, fonts, colors, hatches, legend, title and scale bar against the source.
+- Place two maps at different sizes with different text. Confirm one block per map, uniform scale and an empty image area. Edit one with EATTEDIT and verify the other stays unchanged.
+- Press Esc separately during placement, sizing and attribute entry. Verify no partial map remains. Insert a new map and undo it with U.
+- Save and reopen the drawing. Check that attributes remain editable.
+- In a separate installation copy, omit the DWG. Confirm QVICINITY reports the missing path and adds nothing.
+
+## Optional rebuild
+
+The DLL is already built. To rebuild, close any AutoCAD session using it and run `.\build.ps1` from PowerShell in this folder. Pass `-AutoCAD 'C:\path\to\AutoCAD 2021'` for a custom installation. The script uses the Windows .NET Framework C# compiler and the installed AutoCAD managed assemblies. No downloads are needed.
