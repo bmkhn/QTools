@@ -16,22 +16,22 @@ Build a vicinity map from a reusable DWG template, edit project details, and fra
 
 ## Install QTools on Windows
 
-All five commands ship in the original `QVICINITY.dll`. Keep the DLL and template filenames unchanged.
+All five commands ship in `QTools.dll`. Keep the DLL and template filenames unchanged.
 
-Download the repository using **Code → Download ZIP** and extract it. Copy [QVICINITY.dll](QVICINITY.dll) and [VicinityTemplate.dwg](VicinityTemplate.dwg) into the same folder, such as `C:\CAD\QVICINITY`. Use the files at the repository root.
+Download the repository using **Code → Download ZIP** and extract it. Copy [QTools.dll](QTools.dll) and [VicinityTemplate.dwg](VicinityTemplate.dwg) into the same folder, such as `C:\CAD\QTools`. Use the files at the repository root.
 
-**Automatic startup requires a loader.** The AutoLISP startup file is separate from the DLL and isn't included in this repository. If your existing loader already loads QVICINITY, skip these steps. Otherwise follow this example.
+**Automatic startup requires a loader.** The AutoLISP startup file is separate from the DLL and isn't included in this repository. If you use an existing loader such as `GE-LoadAddons.lsp`, point its NETLOAD call to `QTools/QTools.dll` under your add-ons folder. Remove any old DLL load entry and restart AutoCAD. Otherwise follow this example.
 
-1. Save the code below as `Load-QVICINITY.lsp` in the installation folder. Change the DLL path to match your installation. Keep the forward slashes.
+1. Save the code below as `Load-QTools.lsp` in the installation folder. Change the DLL path to match your installation. Keep the forward slashes.
 2. In AutoCAD, add the installation folder to **OPTIONS → Files → Trusted Locations** after reviewing the files.
 3. Run `APPLOAD`, open **Startup Suite → Contents → Add**, and select the **.lsp** file. Restart AutoCAD and run `QVICINITY`.
 
 ```lisp
-(setq qv-dll "C:/CAD/QVICINITY/QVICINITY.dll")
+(setq qtools-dll "C:/CAD/QTools/QTools.dll")
 (if (not (getcname "_QVICINITY"))
-  (if (findfile qv-dll)
-    (command-s "_.NETLOAD" qv-dll)
-    (princ (strcat "\nCannot find " qv-dll))))
+  (if (findfile qtools-dll)
+    (command-s "_.NETLOAD" qtools-dll)
+    (princ (strcat "\nCannot find " qtools-dll))))
 (princ)
 ```
 
