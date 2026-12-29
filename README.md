@@ -13,6 +13,7 @@ Build a vicinity map from a reusable DWG template, edit project details, and fra
 | `QVIMAGE` | Attach or replace a linked image |
 | `QVPAN` | Adjust the image inside its frame |
 | `QKMZ` | Export selected WGS 84 / UTM Zone 50N polylines to KMZ |
+| `QPLANLIST` | Review GE-Survey plans and copy or export their details |
 
 ## Install QTools on Windows
 
@@ -36,6 +37,18 @@ Download the repository using **Code → Download ZIP** and extract it. Copy [QT
 ```
 
 For a single session, run `NETLOAD` and select the DLL directly.
+
+## List GE-Survey plans
+
+Run `QPLANLIST` in the drawing. No selection is needed. The read-only window lists the lot or plan subject, owner or claimant, barangay, municipality or city, province, island and printed area. It scans model space and paper layouts in tab order, then reads each row of plans from left to right, starting at the top.
+
+- **Copy to Clipboard** copies the entire report as tab-separated text for pasting into a spreadsheet.
+- **Export CSV** saves a UTF-8 file with headers, review notes and a total.
+- Amber cells indicate missing or unrecognized values. Check the plan count and names before using the report. A subject may include a lot description and a claimant may differ from the registered owner.
+
+The total uses positive numeric areas in square metres, with explicit hectare values converted to square metres. Unreadable areas are excluded. The command reads printed values without measuring geometry or removing duplicate sheets.
+
+QPLANLIST reads top-level attributed blocks and standard exploded GE-Survey title panels. Exploded panels need readable TEXT or MTEXT in the original arrangement, including **CONTAINING AN AREA OF** and a nearby island or province heading. It uses **AS SURVEYED FOR** or **AS PREPARED FOR** to locate the subject and name. Missing headings, moved fields, nested blocks, external references or text converted to linework can cause missing or incorrect results. If an explosion discarded the original values, use a drawing that still contains them.
 
 ## Create your first map
 
