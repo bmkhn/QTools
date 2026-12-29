@@ -40,7 +40,12 @@ public class QKmz
                     var curve = tr.GetObject(id, OpenMode.ForRead) as Curve;
                     if (!(curve is Polyline || curve is Polyline2d || curve is Polyline3d))
                     { skipped++; continue; }
-                    data.Add(Placemark(curve));
+                    try { data.Add(Placemark(curve)); }
+                    catch (Autodesk.AutoCAD.Runtime.Exception ex)
+                    {
+                        throw new InvalidDataException("Polyline " + curve.Handle + " on layer " +
+                            curve.Layer + ": " + ex.Message, ex);
+                    }
                     count++;
                 }
                 tr.Commit();
@@ -90,12 +95,32 @@ public class QKmz
 
     static XElement Placemark(Curve curve)
     {
-        var points = new List<Point3d> { curve.StartPoint };
-        for (double t = curve.StartParam; t < curve.EndParam;)
+        var points = new List<Point3d>();
+        var poly = curve as Polyline;
+        if (poly != null)
         {
-            double end = Math.Min(t + 1, curve.EndParam);
-            Segment(curve, t, end, points, 0);
-            t = end;
+            int n = poly.NumberOfVertices;
+            if (n < 2) throw new InvalidDataException("Too few vertices in " + poly.Handle);
+            points.Add(poly.GetPoint3dAt(0));
+            // Read WCS vertices directly. Only arcs need intermediate samples.
+            int segments = poly.Closed ? n : n - 1;
+            for (int i = 0; i < segments; i++)
+            {
+                var end = poly.GetPoint3dAt((i + 1) % n);
+                if (end.DistanceTo(points[points.Count - 1]) == 0) continue;
+                if (poly.GetBulgeAt(i) == 0) points.Add(end);
+                else Segment(poly, i, i + 1, points, 0);
+            }
+        }
+        else
+        {
+            points.Add(curve.StartPoint);
+            for (double t = curve.StartParam; t < curve.EndParam;)
+            {
+                double end = Math.Min(t + 1, curve.EndParam);
+                Segment(curve, t, end, points, 0);
+                t = end;
+            }
         }
         bool closed = curve.Closed || points[0].DistanceTo(points[points.Count-1]) < 1e-7;
         if (closed && !points[0].IsEqualTo(points[points.Count-1])) points.Add(points[0]);
