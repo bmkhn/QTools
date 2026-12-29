@@ -40,7 +40,7 @@ For a single session, run `NETLOAD` and select the DLL directly.
 
 ## List GE-Survey plans
 
-Run `QPLANLIST` in the drawing. No selection is needed. The read-only window lists the lot or plan subject, owner or claimant, barangay, municipality or city, province, island and printed area. It scans model space and paper layouts in tab order, then reads each row of plans from left to right, starting at the top.
+Run `QPLANLIST` in the drawing. No selection is needed. The read-only window lists the lot or plan subject, owner or claimant, barangay, municipality or city, province, island and printed area. Plans from model space and paper layouts are sorted by barangay A–Z, with blanks last. The clipboard and CSV use the same order.
 
 - **Copy to Clipboard** copies the entire report as tab-separated text for pasting into a spreadsheet.
 - **Export CSV** saves a UTF-8 file with headers, review notes and a total.

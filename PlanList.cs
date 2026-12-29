@@ -176,7 +176,9 @@ public class PlanList
                 }
             }
         }
-        return result;
+        // Stable sort keeps the original sheet order within each barangay.
+        return result.OrderBy(p => String.IsNullOrEmpty(p.Fields[2]))
+            .ThenBy(p => p.Fields[2], StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     static string[] Row(Plan p,int number)
