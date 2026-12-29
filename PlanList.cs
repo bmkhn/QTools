@@ -135,6 +135,16 @@ public class PlanList
         return p;
     }
 
+    static string LotSortKey(string subject)
+    {
+        // Compare numeric runs by digit count, then value, including subdivision suffixes.
+        string lot = Regex.Replace(subject, @"^LOT(?:S)?\s*(?:NO\.?\s*)?[:#-]?\s*(?=\d)", "", RegexOptions.IgnoreCase);
+        return Regex.Replace(lot, @"[0-9]+", m => {
+            string digits = m.Value.TrimStart('0');
+            return digits.Length.ToString("D10", Inv) + digits;
+        });
+    }
+
     static List<Plan> Scan(Database db)
     {
         var result=new List<Plan>();
@@ -176,9 +186,12 @@ public class PlanList
                 }
             }
         }
-        // Stable sort keeps the original sheet order within each barangay.
+        // Keep sheet order for ties and put unnumbered subjects last.
         return result.OrderBy(p => String.IsNullOrEmpty(p.Fields[2]))
-            .ThenBy(p => p.Fields[2], StringComparer.CurrentCultureIgnoreCase).ToList();
+            .ThenBy(p => p.Fields[2], StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(p => !Regex.IsMatch(p.Fields[0], @"[0-9]"))
+            .ThenBy(p => p.Fields[0].Length == 0)
+            .ThenBy(p => LotSortKey(p.Fields[0]), StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     static string[] Row(Plan p,int number)
